@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 16:28:36 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/01 18:57:23 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/01 19:27:14 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,7 +79,7 @@ static ssize_t	get_line(char *buffer, size_t len_buffer,
 		ret_tmp = read(fd, *buffer_line + len_buffer + (BUFFER_SIZE * i),
 				BUFFER_SIZE - len_buffer);
 		if (ret_tmp < 0)
-			return (-2);
+			return (-1);
 		ret += ret_tmp;
 		if (ft_memchr(*buffer_line, ret, '\n')
 			|| ret_tmp < BUFFER_SIZE - (ssize_t)len_buffer)
@@ -95,20 +95,20 @@ static ssize_t	get_line(char *buffer, size_t len_buffer,
 
 char	*get_next_line(int fd)
 {
-	static t_memstr	keep_line;
-	char			*buffer_line;
-	ssize_t			len_buffer_line;
+	static t_memfile	keep_line;
+	char				*buffer_line;
+	ssize_t				len_buffer_line;
 
 	buffer_line = 0;
 	len_buffer_line = get_line(keep_line.buffer,
 			keep_line.len, &buffer_line, fd);
-	if (len_buffer_line != -1 && len_buffer_line <= 0)
+	if (len_buffer_line != ERROR_MALLOC && len_buffer_line <= 0)
 		free(buffer_line);
 	if (len_buffer_line <= 0)
 		return (NULL);
 	if (!ft_memchr(buffer_line, len_buffer_line, '\n'))
 	{
-		ft_bzero(keep_line.buffer, BUFFER_SIZE);
+		ft_reset_memfile(&keep_line);
 		buffer_line[len_buffer_line] = 0;
 		return (buffer_line);
 	}

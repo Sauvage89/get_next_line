@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 16:23:32 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/01 19:03:20 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/01 19:30:49 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 #ifndef GET_NEXT_LINE_BONUS_H
@@ -20,14 +20,15 @@
 
 # include <stddef.h>
 
-typedef struct s_memstr
+typedef struct s_memfile
 {
 	char	buffer[BUFFER_SIZE];
 	size_t	len;
-}	t_memstr;
+}	t_memfile;
 
 void	ft_bzero(void *ptr, size_t len);
 void	ft_memcpy(void *dst, void *src, size_t len_src);
 char	*get_next_line(int fd);
+void	ft_reset_memfile(t_memfile *memfile);
 
 #endif

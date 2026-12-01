@@ -6,11 +6,11 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:21:18 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/01 18:23:35 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/01 19:28:09 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stddef.h>
+#include "get_next_line.h"
 
 void	ft_bzero(void *ptr, size_t len)
 {
@@ -34,4 +34,10 @@ void	ft_memcpy(void *dst, void *src, size_t len_src)
 		((char *)dst)[i] = ((char *)src)[i];
 		i++;
 	}
+}
+
+void	ft_reset_memfile(t_memfile *memfile)
+{
+	ft_bzero(memfile->buffer, BUFFER_SIZE);
+	memfile->len = 0;
 }
