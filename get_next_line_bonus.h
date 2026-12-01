@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 16:23:32 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/01 18:58:16 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/01 19:03:20 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 #ifndef GET_NEXT_LINE_BONUS_H
@@ -18,7 +18,7 @@
 # define ERROR_MALLOC -2
 # define NB_FD_MAX 1024
 
-#include <stddef.h>
+# include <stddef.h>
 
 typedef struct s_memstr
 {
