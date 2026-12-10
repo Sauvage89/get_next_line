@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 18:21:18 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/06 16:50:11 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/10 15:33:52 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ char	*ft_strndup_free(char *src, size_t len)
 {
 	char	*dst;
 
-	dst = ft_strndup(src, len, len);
+	dst = ft_strndup(src, len, len + 1);
 	dst[len + 1] = 0;
 	free(src);
 	return (dst);

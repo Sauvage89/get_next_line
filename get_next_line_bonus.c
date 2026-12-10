@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 16:28:36 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/07 18:32:43 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/10 15:35:34 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,15 +69,13 @@ static ssize_t	get_line(char *buffer, size_t len_buffer,
 	*buffer_line = ft_strndup(buffer, len_buffer, BUFFER_SIZE + 1);
 	while (*buffer_line != 0 && !ft_memchr(*buffer_line, ret, '\n'))
 	{
-		ret_tmp = read(fd, *buffer_line + len_buffer + (BUFFER_SIZE * i),
-				BUFFER_SIZE - len_buffer);
+		ret_tmp = read(fd, *buffer_line + ret, BUFFER_SIZE - len_buffer);
 		if (ret_tmp == 0)
-			return (ft_strlen(*buffer_line));
+			return (ret);
 		if (ret_tmp < 0)
 			return (-1);
 		ret += ret_tmp;
-		if (ft_memchr(*buffer_line, ret, '\n')
-			|| ret_tmp < BUFFER_SIZE - (ssize_t)len_buffer)
+		if (ft_memchr(*buffer_line, ret, '\n'))
 			break ;
 		len_buffer = 0;
 		*buffer_line = ft_memadd(*buffer_line, BUFFER_SIZE * ++i, BUFFER_SIZE);
