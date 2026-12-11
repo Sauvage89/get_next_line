@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/28 16:23:32 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/07 19:02:59 by lensauva         ###   ########lyon.fr   */
+/*   Created: 2026/12/11 21:04:01 by lensauva          #+#    #+#             */
+/*   Updated: 2026/12/11 21:04:45 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 #ifndef GET_NEXT_LINE_H
@@ -19,11 +19,12 @@
 
 # include <stddef.h>
 
-typedef struct s_memfile
+typedef struct s_memstr
 {
-	char	buffer[BUFFER_SIZE];
-	size_t	len;
-}	t_memfile;
+	char			buffer[BUFFER_SIZE];
+	size_t			len;
+	struct s_memstr	*next;
+}	t_memstr;
 
 void	ft_bzero(void *ptr, size_t len);
 void	ft_memcpy(void *dst, void *src, size_t len_src);
