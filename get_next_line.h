@@ -6,18 +6,18 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 21:04:01 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/11 21:04:45 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/12 17:01:27 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 #ifndef GET_NEXT_LINE_H
 # define GET_NEXT_LINE_H
 
 # ifndef BUFFER_SIZE
-#  define BUFFER_SIZE 15
+#  define BUFFER_SIZE 1000
 # endif
-# define ERROR_MALLOC -2
 
 # include <stddef.h>
+# include <stdio.h>
 
 typedef struct s_memstr
 {
@@ -26,11 +26,14 @@ typedef struct s_memstr
 	struct s_memstr	*next;
 }	t_memstr;
 
-void	ft_bzero(void *ptr, size_t len);
-void	ft_memcpy(void *dst, void *src, size_t len_src);
-char	*get_next_line(int fd);
-void	ft_reset_memfile(t_memfile *memfile);
-char	*ft_strndup_free(char *src, size_t len);
-char	*ft_strndup(char *src, size_t len_src, size_t len_dst);
+char		*get_next_line(int fd);
+void		ft_memcpy(char *dst, char *src, size_t n);
+char		*ft_memchr(char *mem, char c, size_t n);
+void		*free_lst(t_memstr **list);
+t_memstr	*lstlast(t_memstr *list);
+t_memstr	*lstnew(void);
+
+
+void	print_mem(t_memstr mem);
 
 #endif
