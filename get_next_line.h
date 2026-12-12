@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 21:04:01 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/12 23:27:38 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/12 23:36:53 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 #ifndef GET_NEXT_LINE_H
@@ -17,7 +17,6 @@
 # endif
 
 # include <stddef.h>
-# include <stdio.h>
 
 typedef struct s_strstatic
 {

@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 23:40:59 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/12 23:29:25 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/12 23:34:53 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -102,8 +102,6 @@ char	*get_next_line(int fd)
 		free(buffer);
 		buffer = NULL;
 	}
-	if (stralloc != NULL)
-		free(stralloc->str);
-	free(stralloc);
+	free_stralloc(&stralloc);
 	return (buffer);
 }
