@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 23:40:59 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/12 19:33:02 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/12 23:29:25 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,135 +14,96 @@
 #include <unistd.h>
 #include "get_next_line.h"
 
-static char	*keep_line(char **buffer_before)
+static void	keep_next_line(t_strstatic *strstatic, t_stralloc *stralloc)
 {
-	char	*buffer;
-	char	*buffer_next_line;
-	size_t	i;
+	long	len;
+	char	*line;
 
-	i = 0;
-	while ((*buffer_before)[i])
-		i++;
-	buffer_next_line = ft_memchr(*buffer_before, '\n', i);
-	if (!buffer_next_line)
-		return (*buffer_before);
-	i = (unsigned long)buffer_next_line + 1 - (unsigned long)*buffer_before;
-	buffer = (char *)malloc(sizeof(char) * (i + 1));
-	if (buffer == NULL)
+	line = ft_memchr(stralloc->str, '\n', stralloc->len);
+	if (line == 0)
+		strstatic->len = 0;
+	else
 	{
-		free(*buffer_before);
-		return (NULL);
-	}
-	ft_memcpy(buffer, *buffer_before, i);
-	buffer[i] = 0;
-	free(*buffer_before);
-	return (buffer);
-}
-
-static void	keep_next_line(t_memstr *memstr, t_memstr *list)
-{
-	char	*line_next;
-	int		len_skip;
-
-	line_next = ft_memchr(lstlast(list)->buffer, '\n', BUFFER_SIZE);
-	while (line_next)
-	{
-		len_skip = (size_t)line_next + 1 - (size_t)lstlast(list)->buffer;
-		if (BUFFER_SIZE - len_skip <= 0)
-			break ;
-		ft_memcpy(memstr->buffer, line_next + 1, lstlast(list)->len - len_skip);
-		memstr->len = lstlast(list)->len - len_skip;
-		while (BUFFER_SIZE - len_skip > (int)lstlast(list)->len)
+		len = stralloc->len - ((size_t)line + 1 - (size_t)stralloc->str);
+		if (len < 0)
 		{
-			len_skip++;
-			memstr->buffer[BUFFER_SIZE - len_skip] = 0;
+			strstatic->len = 0;
+			return ;
 		}
-		return ;
+		ft_memcpy(strstatic->str, line + 1, len);
+		strstatic->len = len;
 	}
-	len_skip = -1;
-	while (len_skip < BUFFER_SIZE)
-		memstr->buffer[++len_skip] = 0;
-	memstr->len = 0;
 }
 
-static char	*stralloc(t_memstr *list)
+static char	*bufferalloc(t_stralloc *stralloc)
 {
-	t_memstr	*ptr;
 	char		*buffer;
 	size_t		len;
 
 	len = 0;
-	ptr = list;
-	while (ptr != NULL)
-	{
-		len += ptr->len;
-		ptr = ptr->next;
-	}
+	while (len < stralloc->len && stralloc->str[len] != '\n')
+		len++;
+	if (len < stralloc->len)
+		len++;
 	buffer = (char *)malloc(sizeof(char) * (len + 1));
 	if (buffer == NULL)
 		return (NULL);
-	len = 0;
-	while (list != NULL)
-	{
-		ft_memcpy(buffer + len, list->buffer, list->len);
-		len += list->len;
-		list = list->next;
-	}
+	ft_memcpy(buffer, stralloc->str, len);
 	buffer[len] = 0;
 	return (buffer);
 }
 
-static int	get_line(t_memstr **list, t_memstr memstr, int fd)
+static ssize_t	get_line(t_stralloc **stralloc, t_strstatic *strstatic, int fd)
 {
-	int			ret;
-	t_memstr	*tmp;
+	size_t		max;
+	ssize_t		ret;
 
-	ret = memstr.len;
-	*list = lstnew();
-	tmp = (t_memstr *)0x42;
-	while (lstlast(*list) != NULL && tmp != NULL)
+	max = 1024 + BUFFER_SIZE;
+	stralloc_realloc(stralloc, &max);
+	if (*stralloc == NULL || (*stralloc)->str == NULL)
+		return (-1);
+	ft_memcpy((*stralloc)->str, strstatic->str, strstatic->len);
+	(*stralloc)->len = strstatic->len;
+	ret = strstatic->len;
+	while (*stralloc != NULL && (*stralloc)->str != NULL
+		&& !ft_memchr((*stralloc)->str + (*stralloc)->len - ret, '\n', ret))
 	{
-		ft_memcpy(lstlast(*list)->buffer, memstr.buffer, ret);
-		lstlast(*list)->len = ret; // 
-		if (ft_memchr(memstr.buffer, '\n', ret))
-			break ;
-		ret = read(fd, memstr.buffer, BUFFER_SIZE);
+		if ((*stralloc)->len + BUFFER_SIZE >= max)
+			stralloc_realloc(stralloc, &max);
+		ret = read(fd, (*stralloc)->str + (*stralloc)->len, BUFFER_SIZE);
 		if (ret < 0)
 			return (-1);
 		if (ret == 0)
-			break ;
-		tmp = lstnew();
-		lstlast(*list)->next = tmp;
+			return (1);
+		(*stralloc)->len += ret;
 	}
-	if (lstlast(*list) == NULL)
+	if (*stralloc == NULL)
 		return (-1);
 	return (1);
 }
 
 char	*get_next_line(int fd)
 {
-	static t_memstr	memstr;
-	t_memstr		*list;
-	char			*buffer;
-	int				ret;
+	static t_strstatic	strstatic;
+	t_stralloc			*stralloc;
+	char				*buffer;
 
-	ret = get_line(&list, memstr, fd);
-	if (ret < 0)
+	stralloc = NULL;
+	if (get_line(&stralloc, &strstatic, fd) < 0)
 	{
-		memstr.len = 0;
-		return (free_lst(&list));
+		strstatic.len = 0;
+		return (free_stralloc(&stralloc));
 	}
-	buffer = stralloc(list);
+	buffer = bufferalloc(stralloc);
 	if (buffer != NULL)
-	{
-		keep_next_line(&memstr, list);
-		buffer = keep_line(&buffer);
-	}
-	free_lst(&list);
+		keep_next_line(&strstatic, stralloc);
 	if (buffer != NULL && *buffer == 0)
 	{
 		free(buffer);
 		buffer = NULL;
 	}
+	if (stralloc != NULL)
+		free(stralloc->str);
+	free(stralloc);
 	return (buffer);
 }

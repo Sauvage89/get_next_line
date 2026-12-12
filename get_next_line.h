@@ -6,34 +6,34 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 21:04:01 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/12 17:01:27 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/12 23:27:38 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 #ifndef GET_NEXT_LINE_H
 # define GET_NEXT_LINE_H
 
 # ifndef BUFFER_SIZE
-#  define BUFFER_SIZE 1000
+#  define BUFFER_SIZE 100
 # endif
 
 # include <stddef.h>
 # include <stdio.h>
 
-typedef struct s_memstr
+typedef struct s_strstatic
 {
-	char			buffer[BUFFER_SIZE];
+	char			str[BUFFER_SIZE];
 	size_t			len;
-	struct s_memstr	*next;
-}	t_memstr;
+}	t_strstatic;
+
+typedef struct s_stralloc
+{
+	char	*str;
+	size_t	len;
+}	t_stralloc;
 
 char		*get_next_line(int fd);
 void		ft_memcpy(char *dst, char *src, size_t n);
 char		*ft_memchr(char *mem, char c, size_t n);
-void		*free_lst(t_memstr **list);
-t_memstr	*lstlast(t_memstr *list);
-t_memstr	*lstnew(void);
-
-
-void	print_mem(t_memstr mem);
-
+void		stralloc_realloc(t_stralloc **stralloc, size_t *max);
+void		*free_stralloc(t_stralloc **stralloc);
 #endif

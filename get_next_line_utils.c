@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/12 14:20:50 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/12 16:25:21 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/12 23:29:39 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,56 +39,31 @@ void	ft_memcpy(char *dst, char *src, size_t n)
 	}
 }
 
-void	*free_lst(t_memstr **list)
+void	stralloc_realloc(t_stralloc **stralloc, size_t *max)
 {
-	t_memstr	*ptr;
+	char	*buffer;
 
-	while (*list != NULL && (*list)->next != NULL)
+	if (*stralloc == NULL)
 	{
-		ptr = *list;
-		while (ptr->next->next != NULL)
-			ptr = ptr->next;
-		free(lstlast(*list));
-		ptr->next = NULL;
+		*stralloc = (t_stralloc *)malloc(sizeof(t_stralloc));
+		if (*stralloc == NULL)
+			return ;
+		(*stralloc)->str = malloc(sizeof(char) * *max);
+		(*stralloc)->len = 0;
+		return ;
 	}
-	if (*list != NULL)
-		free(*list);
+	buffer = malloc(*max * 2);
+	if (buffer != NULL)
+		ft_memcpy(buffer, (*stralloc)->str, (*stralloc)->len);
+	free((*stralloc)->str);
+	(*stralloc)->str = buffer;
+	*max *= 2;
+}
+
+void	*free_stralloc(t_stralloc **stralloc)
+{
+	if (*stralloc != NULL)
+		free((*stralloc)->str);
+	free(*stralloc);
 	return (NULL);
-}
-
-t_memstr	*lstlast(t_memstr *list)
-{
-	while (list != NULL && list->next != NULL)
-		list = list->next;
-	return (list);
-}
-
-t_memstr	*lstnew(void)
-{
-	t_memstr	*new;
-	int			i;
-
-	new = (t_memstr *)malloc(sizeof(t_memstr));
-	if (new == NULL)
-		return (NULL);
-	new->next = 0;
-	new->len = 0;
-	i = -1;
-	while (i < BUFFER_SIZE)
-		new->buffer[++i] = 0;
-	return (new);
-}
-
-void	print_mem(t_memstr mem)
-{
-	size_t	i;
-
-	printf("memory :\n");
-	i = 0;
-	while (i < mem.len)
-	{
-		printf("%zu '%c'\n", i, mem.buffer[i]);
-		i++;
-	}
-	printf("end\n");
 }
