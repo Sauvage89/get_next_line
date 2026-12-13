@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 23:40:59 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/12 23:34:53 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/13 18:13:35 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,7 @@ static char	*bufferalloc(t_stralloc *stralloc)
 	return (buffer);
 }
 
-static ssize_t	get_line(t_stralloc **stralloc, t_strstatic *strstatic, int fd)
+static int	get_line(t_stralloc **stralloc, t_strstatic *strstatic, int fd)
 {
 	size_t		max;
 	ssize_t		ret;
@@ -61,7 +61,7 @@ static ssize_t	get_line(t_stralloc **stralloc, t_strstatic *strstatic, int fd)
 	max = 1024 + BUFFER_SIZE;
 	stralloc_realloc(stralloc, &max);
 	if (*stralloc == NULL || (*stralloc)->str == NULL)
-		return (-1);
+		return (ERROR_MALLOC);
 	ft_memcpy((*stralloc)->str, strstatic->str, strstatic->len);
 	(*stralloc)->len = strstatic->len;
 	ret = strstatic->len;
@@ -72,13 +72,13 @@ static ssize_t	get_line(t_stralloc **stralloc, t_strstatic *strstatic, int fd)
 			stralloc_realloc(stralloc, &max);
 		ret = read(fd, (*stralloc)->str + (*stralloc)->len, BUFFER_SIZE);
 		if (ret < 0)
-			return (-1);
+			return (ERROR_READ);
 		if (ret == 0)
 			return (1);
 		(*stralloc)->len += ret;
 	}
 	if (*stralloc == NULL)
-		return (-1);
+		return (ERROR_MALLOC);
 	return (1);
 }
 
@@ -87,20 +87,25 @@ char	*get_next_line(int fd)
 	static t_strstatic	strstatic;
 	t_stralloc			*stralloc;
 	char				*buffer;
+	int					ret;
 
 	stralloc = NULL;
-	if (get_line(&stralloc, &strstatic, fd) < 0)
+	ret = get_line(&stralloc, &strstatic, fd);
+	if (ret < 0)
 	{
-		strstatic.len = 0;
+		if (ret == ERROR_READ)
+			strstatic.len = 0;
 		return (free_stralloc(&stralloc));
 	}
 	buffer = bufferalloc(stralloc);
 	if (buffer != NULL)
-		keep_next_line(&strstatic, stralloc);
-	if (buffer != NULL && *buffer == 0)
 	{
-		free(buffer);
-		buffer = NULL;
+		keep_next_line(&strstatic, stralloc);
+		if (*buffer == 0)
+		{
+			free(buffer);
+			buffer = NULL;
+		}
 	}
 	free_stralloc(&stralloc);
 	return (buffer);

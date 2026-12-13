@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 21:04:01 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/12 23:36:53 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/13 18:15:46 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 #ifndef GET_NEXT_LINE_H
@@ -15,6 +15,8 @@
 # ifndef BUFFER_SIZE
 #  define BUFFER_SIZE 100
 # endif
+# define ERROR_READ -1
+# define ERROR_MALLOC -2
 
 # include <stddef.h>
 
