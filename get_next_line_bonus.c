@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 05:15:08 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/15 08:57:33 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/15 09:04:06 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,7 +80,7 @@ static int	get_line(char **buffer_read, char *buffer_static, int fd)
 	size_t	max;
 	size_t	len;
 
-	max = BASE_ALLOC + BUFFER_SIZE + 1;
+	max = BASE_ALLOC + BUFFER_SIZE;
 	*buffer_read = malloc(sizeof(char) * (max + 1));
 	if (*buffer_read == NULL)
 		return (ERROR_MALLOC);
