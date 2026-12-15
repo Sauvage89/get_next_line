@@ -5,108 +5,111 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/11 23:40:59 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/13 18:13:35 by lensauva         ###   ########lyon.fr   */
+/*   Created: 2026/12/15 05:15:08 by lensauva          #+#    #+#             */
+/*   Updated: 2026/12/15 08:56:33 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "get_next_line.h"
 #include <stdlib.h>
 #include <unistd.h>
-#include "get_next_line.h"
 
-static void	keep_next_line(t_strstatic *strstatic, t_stralloc *stralloc)
+static void	keep_next_line(char *buffer_static, char *buffer_read)
 {
-	long	len;
-	char	*line;
+	char	*next_line;
 
-	line = ft_memchr(stralloc->str, '\n', stralloc->len);
-	if (line == 0)
-		strstatic->len = 0;
-	else
+	next_line = ft_strchr(buffer_read, '\n');
+	if (next_line == NULL)
 	{
-		len = stralloc->len - ((size_t)line + 1 - (size_t)stralloc->str);
-		if (len < 0)
-		{
-			strstatic->len = 0;
-			return ;
-		}
-		ft_memcpy(strstatic->str, line + 1, len);
-		strstatic->len = len;
+		buffer_static[0] = 0;
+		return ;
 	}
+	next_line++;
+	ft_memcpy(buffer_static, next_line, ft_strlen(next_line));
+	buffer_static[ft_strlen(next_line)] = 0;
 }
 
-static char	*bufferalloc(t_stralloc *stralloc)
+static char	*resize_line(char *buffer)
 {
-	char		*buffer;
-	size_t		len;
+	char	*buffer_return;
+	char	*next_line;
+	size_t	len;
 
-	len = 0;
-	while (len < stralloc->len && stralloc->str[len] != '\n')
-		len++;
-	if (len < stralloc->len)
-		len++;
-	buffer = (char *)malloc(sizeof(char) * (len + 1));
-	if (buffer == NULL)
+	next_line = ft_strchr(buffer, '\n');
+	if (next_line == NULL)
+		len = ft_strlen(buffer);
+	else
+		len = (size_t)next_line + 1 - (size_t)buffer;
+	if (len == 0)
 		return (NULL);
-	ft_memcpy(buffer, stralloc->str, len);
-	buffer[len] = 0;
-	return (buffer);
+	buffer_return = malloc(sizeof(char) * (len + 1));
+	if (buffer_return == NULL)
+		return (NULL);
+	ft_memcpy(buffer_return, buffer, len);
+	buffer_return[len] = 0;
+	return (buffer_return);
 }
 
-static int	get_line(t_stralloc **stralloc, t_strstatic *strstatic, int fd)
+static int	get_line_read(char **buffer_read, size_t max, size_t len, int fd)
 {
-	size_t		max;
-	ssize_t		ret;
+	ssize_t	ret;
 
-	max = 1024 + BUFFER_SIZE;
-	stralloc_realloc(stralloc, &max);
-	if (*stralloc == NULL || (*stralloc)->str == NULL)
-		return (ERROR_MALLOC);
-	ft_memcpy((*stralloc)->str, strstatic->str, strstatic->len);
-	(*stralloc)->len = strstatic->len;
-	ret = strstatic->len;
-	while (*stralloc != NULL && (*stralloc)->str != NULL
-		&& !ft_memchr((*stralloc)->str + (*stralloc)->len - ret, '\n', ret))
+	ret = 0;
+	while (*buffer_read != NULL)
 	{
-		if ((*stralloc)->len + BUFFER_SIZE >= max)
-			stralloc_realloc(stralloc, &max);
-		ret = read(fd, (*stralloc)->str + (*stralloc)->len, BUFFER_SIZE);
+		if (len + BUFFER_SIZE >= max)
+			if (realloc_buffer(buffer_read, &max) < 0)
+				return (ERROR_MALLOC);
+		ret = read(fd, *buffer_read + len, BUFFER_SIZE);
 		if (ret < 0)
 			return (ERROR_READ);
 		if (ret == 0)
 			return (1);
-		(*stralloc)->len += ret;
+		len += ret;
+		(*buffer_read)[len] = 0;
+		if (ft_strchr(*buffer_read + len - ret, '\n') != NULL)
+			break ;
 	}
-	if (*stralloc == NULL)
+	if (*buffer_read == NULL)
 		return (ERROR_MALLOC);
 	return (1);
 }
 
+static int	get_line(char **buffer_read, char *buffer_static, int fd)
+{
+	size_t	max;
+	size_t	len;
+
+	max = BASE_ALLOC + BUFFER_SIZE + 1;
+	*buffer_read = malloc(sizeof(char) * (max + 1));
+	if (*buffer_read == NULL)
+		return (ERROR_MALLOC);
+	len = ft_strlen(buffer_static);
+	ft_memcpy(*buffer_read, buffer_static, len);
+	(*buffer_read)[len] = 0;
+	if (ft_strchr(*buffer_read, '\n') != NULL)
+		return (1);
+	return (get_line_read(buffer_read, max, len, fd));
+}
+
 char	*get_next_line(int fd)
 {
-	static t_strstatic	strstatic;
-	t_stralloc			*stralloc;
-	char				*buffer;
-	int					ret;
+	static char	buffer_static[BUFFER_SIZE + 1];
+	char		*buffer_return;
+	char		*buffer_read;
+	int			ret;
 
-	stralloc = NULL;
-	ret = get_line(&stralloc, &strstatic, fd);
+	buffer_read = NULL;
+	ret = get_line(&buffer_read, buffer_static, fd);
 	if (ret < 0)
 	{
 		if (ret == ERROR_READ)
-			strstatic.len = 0;
-		return (free_stralloc(&stralloc));
+			buffer_static[0] = 0;
+		free(buffer_read);
+		return (NULL);
 	}
-	buffer = bufferalloc(stralloc);
-	if (buffer != NULL)
-	{
-		keep_next_line(&strstatic, stralloc);
-		if (*buffer == 0)
-		{
-			free(buffer);
-			buffer = NULL;
-		}
-	}
-	free_stralloc(&stralloc);
-	return (buffer);
+	buffer_return = resize_line(buffer_read);
+	keep_next_line(buffer_static, buffer_read);
+	free(buffer_read);
+	return (buffer_return);
 }

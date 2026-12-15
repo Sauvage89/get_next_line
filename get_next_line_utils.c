@@ -5,26 +5,51 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/12 14:20:50 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/12 23:29:39 by lensauva         ###   ########lyon.fr   */
+/*   Created: 2026/12/15 06:15:54 by lensauva          #+#    #+#             */
+/*   Updated: 2026/12/15 08:59:08 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdlib.h>
 #include "get_next_line.h"
+#include <stdlib.h>
 
-char	*ft_memchr(char *mem, char c, size_t n)
+int	realloc_buffer(char **buffer, size_t *max)
+{
+	char	*new;
+	size_t	len;
+
+	*max *= GROWTH_FACTOR;
+	new = malloc(sizeof(char) * (*max + 1));
+	if (new != NULL)
+	{
+		len = ft_strlen(*buffer);
+		ft_memcpy(new, *buffer, len);
+		new[len] = 0;
+	}
+	free(*buffer);
+	*buffer = new;
+	if (new == NULL)
+		return (ERROR_MALLOC);
+	return (1);
+}
+
+size_t	ft_strlen(char *buffer)
 {
 	size_t	i;
 
 	i = 0;
-	while (i < n)
-	{
-		if (mem[i] == c)
-			return (mem + i);
+	while (buffer[i])
 		i++;
-	}
-	return (NULL);
+	return (i);
+}
+
+char	*ft_strchr(char *buffer, char c)
+{
+	while (*buffer && *buffer != c)
+		buffer++;
+	if (*buffer == 0)
+		return (NULL);
+	return (buffer);
 }
 
 void	ft_memcpy(char *dst, char *src, size_t n)
@@ -37,33 +62,4 @@ void	ft_memcpy(char *dst, char *src, size_t n)
 		dst[i] = src[i];
 		i++;
 	}
-}
-
-void	stralloc_realloc(t_stralloc **stralloc, size_t *max)
-{
-	char	*buffer;
-
-	if (*stralloc == NULL)
-	{
-		*stralloc = (t_stralloc *)malloc(sizeof(t_stralloc));
-		if (*stralloc == NULL)
-			return ;
-		(*stralloc)->str = malloc(sizeof(char) * *max);
-		(*stralloc)->len = 0;
-		return ;
-	}
-	buffer = malloc(*max * 2);
-	if (buffer != NULL)
-		ft_memcpy(buffer, (*stralloc)->str, (*stralloc)->len);
-	free((*stralloc)->str);
-	(*stralloc)->str = buffer;
-	*max *= 2;
-}
-
-void	*free_stralloc(t_stralloc **stralloc)
-{
-	if (*stralloc != NULL)
-		free((*stralloc)->str);
-	free(*stralloc);
-	return (NULL);
 }
