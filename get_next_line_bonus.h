@@ -6,7 +6,7 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 21:04:01 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/13 18:15:43 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/15 01:01:47 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 #ifndef GET_NEXT_LINE_BONUS_H
@@ -20,6 +20,12 @@
 # define ERROR_MALLOC -2
 
 # include <stddef.h>
+
+# if BUFFER_SIZE < 1
+#  error "Erreur: BUFFER_SIZE must be at least greater than 0"
+#  undef BUFFER_SIZE
+#  define BUFFER_SIZE 0
+# endif
 
 typedef struct s_strstatic
 {
