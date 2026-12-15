@@ -6,14 +6,13 @@
 /*   By: lensauva <lensauva@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 06:25:19 by lensauva          #+#    #+#             */
-/*   Updated: 2026/12/15 08:56:54 by lensauva         ###   ########lyon.fr   */
+/*   Updated: 2026/12/15 09:18:24 by lensauva         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 #ifndef GET_NEXT_LINE_H
 # define GET_NEXT_LINE_H
 
 # include <stddef.h>
-# include <stdio.h>
 
 # ifndef BUFFER_SIZE
 #  define BUFFER_SIZE 1
